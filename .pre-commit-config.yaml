@@ -1,10 +1,11 @@
+---
 # See https://pre-commit.com for more information
 default_language_version:
   # default exe name
   python: python
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v3.4.0
+    rev: v4.0.1
     hooks:
       - id: trailing-whitespace
         types: [python]
@@ -16,12 +17,15 @@ repos:
       - id: check-json
       - id: check-executables-have-shebangs
       - id: mixed-line-ending
+      - id: pretty-format-json
+        args:
+          - --autofix
   - repo: https://github.com/asottile/reorder_python_imports
-    rev: v2.4.0
+    rev: v2.6.0
     hooks:
       - id: reorder-python-imports
   - repo: https://github.com/psf/black
-    rev: 20.8b1
+    rev: 21.9b0
     hooks:
       - id: black
         name: black
@@ -30,26 +34,49 @@ repos:
         args:
           - "--line-length=80"
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.7.2
+    rev: v2.29.0
     hooks:
       - id: pyupgrade
-        args: [--py3-plus]
+        args: [--py37-plus]
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.26.3
+    hooks:
+      - id: yamllint
+        language: python
+        types: [file, yaml]
+        args:
+          - -d
+          - "{extends: default, rules: {line-length: disable}}"
+  - repo: https://github.com/openstack-dev/bashate
+    rev: 2.1.0
+    hooks:
+      - id: bashate
+        # Run bashate check for all bash scripts
+        # Ignores the following rules:
+        # E006: Line longer than 79 columns (as many scripts use jinja
+        #       templating, this is very difficult)
+        # E040: Syntax error determined using `bash -n` (as many scripts
+        #       use jinja templating, this will often fail and the syntax
+        #       error will be discovered in execution anyway)
+        entry: bashate --error . --verbose --ignore=E006,E040
   - repo: https://gitlab.com/pycqa/flake8
-    rev: 3.9.1
+    rev: 3.9.2
     hooks:
       - id: flake8
         language: system
         types: [python]
         args:
           - "--ignore=E203, E231, E501, W503, SC100, SC200"
-  - repo: https://github.com/pre-commit/mirrors-pylint
-    rev: v2.7.4
+  - repo: https://github.com/pycqa/pylint
+    rev: v2.11.1
     hooks:
       - id: pylint
         language: system
         types: [python]
         args:
           - --rcfile=/i/src/winglue/pylintrc
+          - "--jobs"  # spawning multiple processes
+          - "0"  # 0 will auto-detect the number of processors available to use
           - --max-nested-blocks
           - "10"
           - --max-branches
@@ -69,6 +96,7 @@ repos:
           - --disable=no-name-in-module  # E0611
           - --disable=no-member  # E1101
           - --disable=too-many-function-args  # E1121
+          - --disable=consider-using-from-import  # E0012
           - --disable=c-extension-no-member  # I1101
           - --disable=too-many-intance-attributes  # R0902
           - --disable=too-many-locals  # R0914
@@ -80,7 +108,7 @@ repos:
           - --disable=logging-format-interpolation  # W1202
           - --disable=logging-fstring-interpolation  # W1203
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v0.812
+    rev: v0.910
     hooks:
       - id: mypy
         language: python
@@ -97,9 +125,12 @@ repos:
           - tokenize-rt
           - sqlalchemy-stubs
           - dataclassy
+          - types-PyYAML
+          - types-requests
+          - types-python-dateutil
         types: [python]
   - repo: https://github.com/pycqa/pydocstyle
-    rev: 6.0.0
+    rev: 6.1.1
     hooks:
       - id: pydocstyle
         language: system
