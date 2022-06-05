@@ -5,15 +5,10 @@ default_language_version:
   python: python
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.0.1
+    rev: v4.2.0
     hooks:
       - id: trailing-whitespace
-        types: [python]
       - id: end-of-file-fixer
-        types: [python]
-      - id: check-case-conflict
-      - id: check-yaml
-      - id: check-xml
       - id: check-json
       - id: check-executables-have-shebangs
       - id: mixed-line-ending
@@ -21,11 +16,11 @@ repos:
         args:
           - --autofix
   - repo: https://github.com/asottile/reorder_python_imports
-    rev: v2.6.0
+    rev: v3.1.0
     hooks:
       - id: reorder-python-imports
   - repo: https://github.com/psf/black
-    rev: 21.9b0
+    rev: 22.3.0
     hooks:
       - id: black
         name: black
@@ -34,7 +29,7 @@ repos:
         args:
           - "--line-length=80"
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.29.0
+    rev: v2.32.1
     hooks:
       - id: pyupgrade
         args: [--py37-plus]
@@ -68,13 +63,13 @@ repos:
         args:
           - "--ignore=E203, E231, E501, W503, SC100, SC200"
   - repo: https://github.com/pycqa/pylint
-    rev: v2.11.1
+    rev: v2.14.0
     hooks:
       - id: pylint
         language: system
         types: [python]
         args:
-          - --rcfile=/i/src/winglue/pylintrc
+          - --rcfile=pylintrc
           - "--jobs"  # spawning multiple processes
           - "0"  # 0 will auto-detect the number of processors available to use
           - --max-nested-blocks
@@ -87,18 +82,16 @@ repos:
           - "30"
           - --disable=missing-function-docstring  # C0116
           - --disable=line-too-long  # C0301
-          - --disable=bad-continuation  # C0330
           - --disable=wrong-import-order  # C0411
           - --disable=wrong-import-position  # C0413
           - --disable=import-outside-toplevel  # C0415
           - --disable=import-error  # E0401
-          - --disable=E0501
           - --disable=no-name-in-module  # E0611
           - --disable=no-member  # E1101
           - --disable=too-many-function-args  # E1121
           - --disable=consider-using-from-import  # E0012
           - --disable=c-extension-no-member  # I1101
-          - --disable=too-many-intance-attributes  # R0902
+          - --disable=too-many-instance-attributes  # R0902
           - --disable=too-many-locals  # R0914
           - --disable=protected-access  # W0212
           - --disable=fixme  # W0511
@@ -108,7 +101,7 @@ repos:
           - --disable=logging-format-interpolation  # W1202
           - --disable=logging-fstring-interpolation  # W1203
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v0.910
+    rev: v0.960
     hooks:
       - id: mypy
         language: python
