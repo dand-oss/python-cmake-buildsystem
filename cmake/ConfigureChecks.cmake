@@ -174,8 +174,11 @@ if(UNIX)
 endif()
 
 if(USE_SYSTEM_ZLIB)
-    # https://github.com/Kitware/CMake/blob/master/Modules/FindZLIB.cmake
-    find_package(ZLIB)
+    # ASI: only the ported zlib-ng, never a system zlib
+    if(NOT DEFINED ENV{ASV_PLAT_PORTS})
+        message(FATAL_ERROR "ASV_PLAT_PORTS is not set: cannot locate the ported zlib-ng")
+    endif()
+    find_package(ZLIB CONFIG REQUIRED PATHS $ENV{ASV_PLAT_PORTS}/zlib-ng NO_DEFAULT_PATH)
     # does not work with binascii find_dbg_lib(VAR_LIB ZLIB_LIBRARIES DBG_POSTFIX "_d" NAMES zlib libzlib)
     message(STATUS "ZLIB_FOUND=${ZLIB_FOUND}")
     message(STATUS "ZLIB_INCLUDE_DIRS=${ZLIB_INCLUDE_DIRS}")
